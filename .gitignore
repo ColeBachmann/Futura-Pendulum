@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# RL training scratch output (final policy lives in furuta/models/)
+furuta/models_*/
+furuta/logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
