@@ -10,10 +10,12 @@ the real rig.
 - **Method 2, reinforcement learning:** a Soft Actor-Critic (SAC) policy trained in simulation with
   realistic sensor noise and ±15 % randomised physical parameters.
 
-**Status (Dec 2026):** the physics-based controller balances the real pendulum hands-free and recovers
-from taps. Swing-up on the real rig is in progress.
+**Status (Dec 2026):** on the real rig, the physics-based controller swings the pendulum up from
+hanging, catches it in about 3 s, and balances it hands-free. It also recovers from taps.
 
-<!-- VIDEO: balance -->
+<p align="center">
+  <img src="media/swingup_and_balance.gif" width="320" alt="The rig swings the pendulum up from hanging and balances it upright">
+</p>
 
 ## Hardware
 
@@ -85,10 +87,27 @@ falsely).
   20 ms, so the stepper library's forward planning is set to 4 ms.
 - **Swing-up on the rig.** A purely open-loop, optimised trajectory either whipped the pendulum over the
   top or missed when the model was slightly off, so I dropped it for closed-loop energy pumping. The
-  first attempt fell short on the rig, and the swing strength can now be adjusted live from the serial
-  monitor.
+  first attempts fell short, so I raised the default swing strength and made it adjustable live from the
+  serial monitor. When an attempt misses, the arm returns to centre, waits for the pendulum to hang
+  still, and tries again.
 
-<!-- VIDEO: swing-up -->
+<p align="center">
+  <img src="media/hand_start_balance.gif" width="320" alt="Pendulum lifted by hand to upright, then the controller takes over and balances it">
+  <br><em>Balance mode: lift the pendulum to upright by hand and the controller takes over.</em>
+</p>
+
+### Videos
+
+Full clips (compressed, no audio) are in [`media/`](media):
+
+| Date | Clip | What it shows |
+|---|---|---|
+| Dec 15 | [IMG_1025](media/2026-12-15_IMG_1025_homing.mp4) | Arm homing |
+| Dec 16 | [IMG_1029](media/2026-12-16_IMG_1029_balance_hunting.mp4) | Early balancing, with the arm hunting back and forth |
+| Dec 16 | [IMG_1030](media/2026-12-16_IMG_1030_balance_hand_start.mp4) | Balance attempts, lifting the pendulum into the catch zone by hand |
+| Dec 16 | [IMG_1031](media/2026-12-16_IMG_1031_first_balance_taps.mp4) | First hands-free balance, recovering from finger taps |
+| Dec 16 | [IMG_1032](media/2026-12-16_IMG_1032_swingup_retries.mp4) | Swing-up attempts with automatic reset and retry |
+| Dec 16 | [IMG_1033](media/2026-12-16_IMG_1033_swingup_and_balance.mp4) | Swing-up from hanging, caught and balanced |
 
 ## Repository layout
 
@@ -115,6 +134,7 @@ furuta/                   simulation and controller design (Python)
   results_real/           comparison on my measured pendulum
   results/, results_tipmass/   earlier comparisons (placeholder parameters, added end mass)
   README.md               detailed notes: setup, measuring the rig, wiring, tuning log
+media/                    videos of the real rig and the README GIFs
 ```
 
 ## Running the simulation
@@ -151,6 +171,7 @@ SCL GPIO21.
 
 ## Next steps
 
-- Get energy swing-up working on the real rig
+- Measure how often swing-up succeeds on the first attempt, and log the real rig's angles to compare
+  with simulation
 - Measure the pendulum's swing period and bearing friction and feed them back into `config.py`
 - Try the RL policy on the real hardware
